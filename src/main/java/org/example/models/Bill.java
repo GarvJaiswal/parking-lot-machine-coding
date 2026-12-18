@@ -1,70 +1,78 @@
 package org.example.models;
 
-import java.util.Date;
+import org.example.models.enums.PaymentStatus;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-public class Bill extends BaseModel{
-    private String billNumber;
-    private Date exitTime;
-    private Gate gate;
-    private double amount;
-    private Ticket ticket;
-    private List<Payment> payments;
-    private BillStatus billStatus;
+/**
+ * Generated at the exit gate from the token. Money is a whole number (rupees), never a double.
+ * A bill can be settled by several payments (partial payments); whether it's paid is computed
+ * from the successful ones rather than stored, so it can't go out of date.
+ */
+public class Bill {
+    private final String billNumber;
+    private final Token token;
+    private final LocalDateTime exitTime;
+    private final int amount;
+    private final Gate exitGate;
+    private final List<Payment> payments = new ArrayList<>();
 
-    public BillStatus getBillStatus() {
-        return billStatus;
-    }
-
-    public void setBillStatus(BillStatus billStatus) {
-        this.billStatus = billStatus;
-    }
-
-    public List<Payment> getPayments() {
-        return payments;
-    }
-
-    public void setPayments(List<Payment> payments) {
-        this.payments = payments;
-    }
-
-    public Ticket getTicket() {
-        return ticket;
-    }
-
-    public void setTicket(Ticket ticket) {
-        this.ticket = ticket;
-    }
-
-    public double getAmount() {
-        return amount;
-    }
-
-    public void setAmount(double amount) {
-        this.amount = amount;
-    }
-
-    public Gate getGate() {
-        return gate;
-    }
-
-    public void setGate(Gate gate) {
-        this.gate = gate;
-    }
-
-    public Date getExitTime() {
-        return exitTime;
-    }
-
-    public void setExitTime(Date exitTime) {
+    public Bill(String billNumber, Token token, LocalDateTime exitTime, int amount, Gate exitGate) {
+        this.billNumber = billNumber;
+        this.token = token;
         this.exitTime = exitTime;
+        this.amount = amount;
+        this.exitGate = exitGate;
+    }
+
+    public void addPayment(Payment payment) {
+        payments.add(payment);
+    }
+
+    public int getAmountPaid() {
+        return payments.stream().filter(p -> p.getStatus() == PaymentStatus.SUCCESS).mapToInt(Payment::getAmount).sum();
+    }
+
+    public int getAmountDue() {
+        return amount - getAmountPaid();
+    }
+
+    public boolean isPaid() {
+        return getAmountDue() == 0;
     }
 
     public String getBillNumber() {
         return billNumber;
     }
 
-    public void setBillNumber(String billNumber) {
-        this.billNumber = billNumber;
+    public Token getToken() {
+        return token;
+    }
+
+    public LocalDateTime getExitTime() {
+        return exitTime;
+    }
+
+    public int getAmount() {
+        return amount;
+    }
+
+    public Gate getExitGate() {
+        return exitGate;
+    }
+
+    public List<Payment> getPayments() {
+        return Collections.unmodifiableList(payments);
+    }
+
+    @Override
+    public String toString() {
+        boolean sameDay = token.getEntryTime().toLocalDate().equals(exitTime.toLocalDate());
+        return billNumber + ": token " + token.getTokenNumber() + ", " + (sameDay ? token.getEntryTime().toLocalTime() : token.getEntryTime())
+                + " -> " + (sameDay ? exitTime.toLocalTime() : exitTime) + " at " + exitGate.getName() + ", amount Rs " + amount
+                + ", paid Rs " + getAmountPaid() + ", due Rs " + getAmountDue();
     }
 }

@@ -1,31 +1,67 @@
 package org.example.models;
 
-public class ParkingSpot extends BaseModel {
-    private String parkingSPotNumber;
-    private  VehicleType vehicleType;
-    private ParkingSpotStatus parkingSpotStatus;
 
-    public String getParkingSPotNumber() {
-        return parkingSPotNumber;
+import org.example.models.enums.ParkingSpotStatus;
+import org.example.models.enums.VehicleType;
+
+/**
+ * One parking spot, for exactly one vehicle type. It keeps a reference back to its Floor (the
+ * bidirectional relationship): finding a spot's floor is then one step instead of a search through
+ * every floor. Spots are created only by Floor.addSpot(), so both sides of the link always agree.
+ */
+public class ParkingSpot {
+    private final String name;
+    private ParkingSpotStatus status;
+    private final VehicleType vehicleType;
+    private final Floor floor;
+
+    ParkingSpot(String name, VehicleType vehicleType, Floor floor) {
+        this.name = name;
+        this.vehicleType = vehicleType;
+        this.floor = floor;
+        this.status = ParkingSpotStatus.AVAILABLE;
     }
 
-    public void setParkingSPotNumber(String parkingSPotNumber) {
-        this.parkingSPotNumber = parkingSPotNumber;
+    public boolean isAvailableFor(VehicleType type) {
+        return status == ParkingSpotStatus.AVAILABLE && vehicleType == type;
+    }
+
+    public void occupy() {
+        if (status != ParkingSpotStatus.AVAILABLE) {
+            throw new IllegalStateException("spot " + name + " is " + status);
+        }
+        status = ParkingSpotStatus.OCCUPIED;
+    }
+
+    public void free() {
+        if (status != ParkingSpotStatus.OCCUPIED) {
+            throw new IllegalStateException("spot " + name + " is " + status + ", not OCCUPIED");
+        }
+        status = ParkingSpotStatus.AVAILABLE;
+    }
+
+    public void setStatus(ParkingSpotStatus status) {
+        this.status = status;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public ParkingSpotStatus getStatus() {
+        return status;
     }
 
     public VehicleType getVehicleType() {
         return vehicleType;
     }
 
-    public void setVehicleType(VehicleType vehicleType) {
-        this.vehicleType = vehicleType;
+    public Floor getFloor() {
+        return floor;
     }
 
-    public ParkingSpotStatus getParkingSpotStatus() {
-        return parkingSpotStatus;
-    }
-
-    public void setParkingSpotStatus(ParkingSpotStatus parkingSpotStatus) {
-        this.parkingSpotStatus = parkingSpotStatus;
+    @Override
+    public String toString() {
+        return name + " (" + vehicleType + ", " + floor.getFloorName() + ")";
     }
 }

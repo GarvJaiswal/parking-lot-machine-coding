@@ -1,31 +1,37 @@
 package org.example.models;
 
-public class Gate extends BaseModel{
-    private String gateNumber;
-    private ParkingFloor parkingFloor;
-    private GateType gateType;
+import org.example.models.enums.GateType;
 
-    public String getGateNumber() {
-        return gateNumber;
+/** An entry or exit gate, with the operator currently on shift there (it changes between shifts). */
+public class Gate {
+    private final String name;
+    private final GateType gateType;
+    private User operator;
+
+    public Gate(String name, GateType gateType, User operator) {
+        this.name = name;
+        this.gateType = gateType;
+        this.operator = operator;
     }
 
-    public void setGateNumber(String gateNumber) {
-        this.gateNumber = gateNumber;
-    }
-
-    public ParkingFloor getParkingFloor() {
-        return parkingFloor;
-    }
-
-    public void setParkingFloor(ParkingFloor parkingFloor) {
-        this.parkingFloor = parkingFloor;
+    public String getName() {
+        return name;
     }
 
     public GateType getGateType() {
         return gateType;
     }
 
-    public void setGateType(GateType gateType) {
-        this.gateType = gateType;
+    public User getOperator() {
+        return operator;
+    }
+
+    public void setOperator(User operator) {
+        this.operator = operator;
+    }
+
+    @Override
+    public String toString() {
+        return name + " (" + gateType + ")";
     }
 }

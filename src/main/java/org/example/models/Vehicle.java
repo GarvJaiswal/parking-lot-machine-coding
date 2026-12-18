@@ -1,31 +1,32 @@
 package org.example.models;
 
-public class Vehicle extends BaseModel{
-    private String vehicleNumber;
-    private String ownerName;
-    private VehicleType vehicleType;
+import org.example.models.enums.VehicleType;
 
-    public String getVehicleNumber() {
-        return vehicleNumber;
+public class Vehicle {
+    private final String plate;
+    private final String owner;
+    private final VehicleType vehicleType;
+
+    public Vehicle(String plate, String owner, VehicleType vehicleType) {
+        this.plate = plate;
+        this.owner = owner;
+        this.vehicleType = vehicleType;
     }
 
-    public void setVehicleNumber(String vehicleNumber) {
-        this.vehicleNumber = vehicleNumber;
+    public String getPlate() {
+        return plate;
     }
 
-    public String getOwnerName() {
-        return ownerName;
-    }
-
-    public void setOwnerName(String ownerName) {
-        this.ownerName = ownerName;
+    public String getOwner() {
+        return owner;
     }
 
     public VehicleType getVehicleType() {
         return vehicleType;
     }
 
-    public void setVehicleType(VehicleType vehicleType) {
-        this.vehicleType = vehicleType;
+    @Override
+    public String toString() {
+        return plate + " (" + vehicleType + ")";
     }
 }

@@ -1,51 +1,46 @@
 package org.example.models;
 
-import java.util.Date;
+import org.example.models.enums.PaymentMode;
+import org.example.models.enums.PaymentStatus;
 
-public class Payment extends BaseModel{
-    private String referenceId;
-    private double amount;
-    private PaymentMode paymentMode;
-    private Date time;
-    private PaymentStatus paymentStatus;
+/** One payment attempt towards a bill. Failed attempts are kept too (with status FAILED). */
+public class Payment {
+    private final String paymentId;
+    private final PaymentStatus status;
+    private final int amount;
+    private final PaymentMode mode;
+    private final String paidBy;
 
-    public String getReferenceId() {
-        return referenceId;
+    public Payment(String paymentId, PaymentStatus status, int amount, PaymentMode mode, String paidBy) {
+        this.paymentId = paymentId;
+        this.status = status;
+        this.amount = amount;
+        this.mode = mode;
+        this.paidBy = paidBy;
     }
 
-    public void setReferenceId(String referenceId) {
-        this.referenceId = referenceId;
+    public String getPaymentId() {
+        return paymentId;
     }
 
-    public double getAmount() {
+    public PaymentStatus getStatus() {
+        return status;
+    }
+
+    public int getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
-        this.amount = amount;
+    public PaymentMode getMode() {
+        return mode;
     }
 
-    public PaymentMode getPaymentMode() {
-        return paymentMode;
+    public String getPaidBy() {
+        return paidBy;
     }
 
-    public void setPaymentMode(PaymentMode paymentMode) {
-        this.paymentMode = paymentMode;
-    }
-
-    public Date getTime() {
-        return time;
-    }
-
-    public void setTime(Date time) {
-        this.time = time;
-    }
-
-    public PaymentStatus getPaymentStatus() {
-        return paymentStatus;
-    }
-
-    public void setPaymentStatus(PaymentStatus paymentStatus) {
-        this.paymentStatus = paymentStatus;
+    @Override
+    public String toString() {
+        return paymentId + ": Rs " + amount + " by " + mode + " from " + paidBy + " -> " + status;
     }
 }

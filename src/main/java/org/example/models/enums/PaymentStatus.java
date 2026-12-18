@@ -1,7 +1,7 @@
-package org.example.models;
+package org.example.models.enums;
 
 public enum PaymentStatus {
-    SUCCESSFUL,
+    SUCCESS,
     PENDING,
     FAILED,
     REFUNDED
